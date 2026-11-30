@@ -1,17 +1,27 @@
+import os
 import json
 import re
 import time
+from dotenv import load_dotenv
 from openai import OpenAI
+
 from prompts import PROMPT_V1, PROMPT_V2
 from validators import validate, check_aiiot_completeness
 from notices import NOTICE_A, NOTICE_B, NOTICE_C, NOTICE_AIIOT
 
-BASE_URL = "http://43.142.146.132:8000/v1"
-API_KEY = "sk-WXfVsTPZBHxS04ti328942F45f78461c9bA7F1295bE73a34"
-MODEL = "deepseek-chat"   # 如服务端模型名不同请调整
+# 1. 加载 .env 文件
+load_dotenv()
+
+# 2. 动态获取配置
+BASE_URL = os.getenv("LLM_BASE_URL")
+API_KEY = os.getenv("LLM_API_KEY")
+# 如果 .env 没配 LLM_MODEL，则默认使用 deepseek-chat
+MODEL = os.getenv("LLM_MODEL", "deepseek-chat")
+
+if not API_KEY:
+    raise ValueError("错误：请在 .env 文件中配置 LLM_API_KEY")
 
 client = OpenAI(base_url=BASE_URL, api_key=API_KEY)
-
 
 def strip_fences(text: str) -> str:
     """容错：去掉模型可能加的 Markdown 围栏与前后解释。"""
